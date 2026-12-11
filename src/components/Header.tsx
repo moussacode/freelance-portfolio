@@ -106,7 +106,9 @@ export function Header() {
     { id: 'methode', label: dict.nav.method },
     { id: 'questions', label: dict.nav.faq },
   ];
-  const pathFor = (l: Locale) => pathname.replace(/^\/(fr|en)(?=\/|$)/, `/${l}`);
+  // Pages hors langue (/ressources, en français) : le choix de langue mène à l'accueil dans cette langue.
+  const pathFor = (l: Locale) => (/^\/(fr|en)(?=\/|$)/.test(pathname) ? pathname.replace(/^\/(fr|en)(?=\/|$)/, `/${l}`) : `/${l}`);
+  const resources = { href: '/ressources', label: dict.nav.resources };
 
   const langs = (
     <ul className="langs" aria-label={dict.a11y.language}>
@@ -152,6 +154,9 @@ export function Header() {
                   {l.label}
                 </TLink>
               ))}
+              <TLink href={resources.href} aria-current={pathname.startsWith(resources.href) ? 'page' : undefined}>
+                {resources.label}
+              </TLink>
             </nav>
             <span className="hdr__sep" aria-hidden="true" />
             <div className="hdr__langs">{langs}</div>
@@ -196,6 +201,9 @@ export function Header() {
               {l.label}
             </TLink>
           ))}
+          <TLink href={resources.href} onClick={() => setMenu(false)}>
+            {resources.label}
+          </TLink>
         </nav>
         <TLink className="btn btn--solid" href={`/${locale}#contact`} onClick={() => setMenu(false)}>
           {dict.nav.quote}

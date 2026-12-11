@@ -7,7 +7,7 @@ import { getDict } from '@/content/ui';
 import { person } from '@/content/site';
 import { bootScript } from '@/lib/boot';
 import { getSiteContent } from '@/lib/content';
-import { Analytics } from '@vercel/analytics/next';
+import { SiteAnalytics } from '@/components/SiteAnalytics';
 import { bricolage, inter } from '../fonts';
 import '../globals.css';
 
@@ -94,7 +94,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           {children}
         </Shell>
         {/* Vercel Web Analytics : pages vues anonymes, sans cookie. Pas de suivi maison. */}
-        <Analytics />
+        <SiteAnalytics />
       </body>
     </html>
   );
