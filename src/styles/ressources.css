@@ -1,0 +1,685 @@
+/*
+  Rubrique « Ressources » : articles-guides, même aspect que le PDF de l'atelier (Studio clair).
+  - Cartes : fond carte, contour encre à 12 % (--line), coins arrondis, AUCUNE ombre portée.
+  - Pas de bordure colorée sur le côté, pas de dégradé, pas d'emoji.
+  - Mise en page pilotée par la largeur de l'article (@container), pas par celle de la fenêtre :
+    l'aperçu de l'admin en 375 px se comporte exactement comme un téléphone.
+*/
+
+.rs-page {
+  padding: calc(var(--hdr) + 40px) var(--pad) 96px;
+  overflow-x: clip; /* le disque ambre sort du cadre sans créer de défilement horizontal */
+}
+
+/* ---------- Article ---------- */
+.rs {
+  --rs-card: var(--bg-raise);
+  --rs-dark: #0b1f2a; /* blocs foncés : encre, dans les deux thèmes */
+  --rs-dark-ink: #f5f2ec;
+  container: rs / inline-size;
+  position: relative;
+  max-width: 880px;
+  margin-inline: auto;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+:root[data-theme='dark'] .rs {
+  --rs-dark: #071722;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .rs {
+    --rs-dark: #071722;
+  }
+}
+
+/* ---------- En-tête (couverture du PDF) ---------- */
+.rs-head {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 22px;
+  padding-bottom: 40px;
+  isolation: isolate;
+}
+.rs-head > :not(.rs-disc) {
+  position: relative;
+  z-index: 1;
+}
+.rs-head__logos {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: clamp(12px, 3.5cqi, 24px);
+  max-width: 100%;
+  margin-bottom: clamp(24px, 7cqi, 64px);
+}
+.rs-head__logos li {
+  display: flex;
+  align-items: center;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+/* Trait vertical fin, encre à 40 %, entre deux logos */
+.rs-head__logos li + li {
+  gap: clamp(12px, 3.5cqi, 24px);
+}
+.rs-head__logos li + li::before {
+  content: '';
+  flex: none;
+  width: 1px;
+  height: clamp(28px, 7cqi, 44px);
+  background: color-mix(in srgb, var(--ink) 40%, transparent);
+}
+.rs-head__logos img {
+  display: block;
+  height: clamp(28px, 7cqi, 48px);
+  width: auto;
+  max-width: clamp(90px, 28cqi, 180px);
+  object-fit: contain;
+}
+.rs-mc {
+  gap: 6px;
+  color: var(--brand);
+}
+.rs-mc__mark {
+  height: clamp(28px, 7cqi, 48px);
+  width: auto;
+}
+.rs-mc__word {
+  height: clamp(18px, 4.2cqi, 28px);
+  width: auto;
+}
+.rs-title {
+  font-size: clamp(2.6rem, 10.5cqi, 5.4rem);
+  line-height: 0.98;
+  max-width: 13ch;
+}
+.rs-lede {
+  max-width: 36em;
+  color: var(--ink-2);
+  font-size: clamp(1.08rem, 2.6cqi, 1.3rem);
+  line-height: 1.55;
+}
+.rs-infos {
+  width: min(100%, 600px);
+  padding: 4px 22px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--rs-card);
+}
+.rs-infos div {
+  display: grid;
+  gap: 2px 20px;
+  padding: 14px 0;
+}
+.rs-infos div + div {
+  border-top: 1px solid var(--line);
+}
+.rs-infos dt {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.rs-infos dd {
+  font-weight: 600;
+}
+@container rs (min-width: 520px) {
+  .rs-infos div {
+    grid-template-columns: 130px 1fr;
+    align-items: baseline;
+  }
+}
+.rs-path {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+}
+.rs-path__title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.rs-path ol {
+  display: grid;
+}
+.rs-path a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  font-weight: 600;
+  border-radius: 12px;
+  transition: color 0.2s;
+}
+.rs-path a:hover {
+  color: var(--brand);
+}
+.rs-path__n {
+  min-width: 2ch;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.25rem;
+  color: var(--brand);
+}
+/* Grand disque ambre, à droite, en partie hors cadre (la seule forme ambre de l'écran) */
+.rs-disc {
+  position: absolute;
+  z-index: 0;
+  right: calc(-1 * clamp(120px, 30cqi, 300px));
+  bottom: -40px;
+  width: clamp(240px, 52cqi, 480px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--sun);
+  pointer-events: none;
+}
+/* Sur un écran étroit, il gênerait la lecture : il disparaît. */
+@container rs (max-width: 699px) {
+  .rs-disc {
+    display: none;
+  }
+}
+
+/* ---------- Corps ---------- */
+.rs-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+.rs-body > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+/* Un élément large (tableau) défile dans sa carte au lieu d'élargir la page. */
+.rs-body * {
+  min-width: 0;
+}
+.rs-body .rs-table table {
+  min-width: 520px;
+}
+.rs-body p,
+.rs-body li {
+  max-width: 68ch;
+}
+.rs-body strong {
+  font-weight: 700;
+}
+.rs-link {
+  color: var(--brand);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.rs-link:hover {
+  text-decoration-thickness: 2px;
+}
+.rs-code-inline {
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--rs-card);
+  font-family: inherit;
+  font-size: 0.95em;
+}
+.rs-h3 {
+  margin-top: 12px;
+  font-size: clamp(1.35rem, 4cqi, 1.7rem);
+}
+.rs-h4 {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.rs-hr {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 16px 0;
+}
+
+/* En-tête de section : pastille, titre, grand numéro ambre à droite */
+.rs-sec {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: clamp(40px, 9cqi, 72px);
+  scroll-margin-top: calc(var(--hdr) + 16px);
+}
+.rs-sec__text {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  min-width: 0;
+}
+.rs-sec__title {
+  font-size: clamp(1.9rem, 6.4cqi, 2.9rem);
+  line-height: 1.02;
+}
+.rs-sec__num {
+  flex: none;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(3.4rem, 14cqi, 6.4rem);
+  line-height: 0.78;
+  letter-spacing: -0.04em;
+  color: var(--sun);
+}
+
+/* Listes : numéros teal, puces en petits points teal */
+.rs-ol {
+  display: grid;
+  gap: 10px;
+  counter-reset: rs-ol calc(var(--start, 1) - 1);
+}
+.rs-ol > li {
+  position: relative;
+  padding-left: 2.1em;
+  counter-increment: rs-ol;
+}
+.rs-ol > li::before {
+  content: counter(rs-ol) '.';
+  position: absolute;
+  left: 0;
+  font-weight: 700;
+  color: var(--brand);
+}
+.rs-ul {
+  display: grid;
+  gap: 8px;
+}
+.rs-ul > li {
+  position: relative;
+  padding-left: 1.2em;
+}
+.rs-ul > li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.68em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+.rs-ol ul,
+.rs-ul ul,
+.rs-ol ol,
+.rs-ul ol {
+  margin-top: 8px;
+}
+
+/* Cases à cocher : 44 px de cible, état gardé dans le navigateur */
+.rs-tasks {
+  display: grid;
+  gap: 2px;
+}
+.rs-task {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.rs-task input {
+  position: absolute;
+  opacity: 0;
+  width: 44px;
+  height: 44px;
+  left: -10px;
+  margin: 0;
+  cursor: pointer;
+}
+.rs-task__box {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--ink);
+  border-radius: 7px;
+  background: var(--rs-card);
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+.rs-task input:checked + .rs-task__box {
+  background: var(--brand);
+  border-color: var(--brand);
+}
+.rs-task input:checked + .rs-task__box::after {
+  content: '';
+  width: 6px;
+  height: 11px;
+  margin-top: -2px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.rs-task input:focus-visible + .rs-task__box {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+.rs-task input:checked ~ .rs-task__text {
+  color: var(--ink-2);
+}
+.rs-task__text p {
+  display: inline;
+}
+
+/* Bloc « À COPIER » : foncé, pastille ambre, police normale */
+.rs-copy {
+  display: grid;
+  gap: 14px;
+  padding: 18px clamp(18px, 4cqi, 26px) 22px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--rs-dark);
+  color: var(--rs-dark-ink);
+}
+.rs-copy__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rs-copy__pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--sun);
+  color: #0b1f2a;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.rs-copy__btn {
+  min-height: 44px;
+  min-width: 96px;
+  padding: 0 18px;
+  border: 1px solid rgba(245, 242, 236, 0.35);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+.rs-copy__btn:hover {
+  border-color: var(--rs-dark-ink);
+  background: rgba(245, 242, 236, 0.08);
+}
+.rs-copy__btn:focus-visible {
+  outline: 2px solid var(--sun);
+  outline-offset: 2px;
+}
+.rs-copy__text {
+  display: grid;
+  font-family: var(--font-body);
+  font-size: 0.98rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.rs-copy__label {
+  margin-top: 10px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--sun);
+}
+.rs-copy__label:first-child {
+  margin-top: 0;
+}
+
+/* Tableaux : carte, en-tête foncé en capitales, défilement horizontal sur mobile */
+.rs-table {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--rs-card);
+}
+.rs-table__scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.rs-table__scroll:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+}
+.rs-table table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+.rs-table th {
+  padding: 14px 18px;
+  background: var(--rs-dark);
+  color: var(--rs-dark-ink);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+}
+.rs-table td {
+  padding: 14px 18px;
+  vertical-align: top;
+  border-top: 1px solid var(--line);
+}
+.rs-table td:first-child {
+  font-weight: 600;
+}
+
+/* Citation (>) et :::info : carte blanche, contour fin */
+.rs-quote,
+.rs-info {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 18px 22px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--rs-card);
+}
+
+/* :::image */
+.rs-figure {
+  display: grid;
+  gap: 10px;
+}
+.rs-figure img,
+.rs-img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 20px;
+}
+.rs-figure figcaption {
+  color: var(--ink-2);
+  font-size: 0.92rem;
+}
+
+/* :::logos */
+.rs-logos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 20px 28px;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--rs-card);
+}
+.rs-logos li {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.rs-logos img {
+  height: 44px;
+  width: auto;
+  max-width: 160px;
+  object-fit: contain;
+}
+.rs-logos span {
+  font-size: 0.82rem;
+  color: var(--ink-2);
+}
+
+/* Aperçu admin : fichier ou bloc introuvable */
+.rs-missing {
+  padding: 10px 14px;
+  border: 1px dashed var(--ink-2);
+  border-radius: 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* ---------- Fin d'article : PDF et contact ---------- */
+.rs-end {
+  display: grid;
+  gap: 28px;
+  margin-top: clamp(48px, 10cqi, 80px);
+}
+.rs-end__pdf {
+  justify-self: start;
+}
+.rs-contact {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  padding: clamp(22px, 5cqi, 36px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--rs-card);
+}
+.rs-contact h2 {
+  font-size: clamp(1.7rem, 5.5cqi, 2.4rem);
+}
+.rs-contact p:not(.tag) {
+  max-width: 44em;
+  color: var(--ink-2);
+}
+.rs-contact__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+/* ---------- Bandeau d'aperçu (admin) ---------- */
+.rs-banner {
+  position: sticky;
+  top: calc(var(--hdr) + 8px);
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 28px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--tag-bg);
+  color: var(--tag-ink);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.rs-banner a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---------- Liste /ressources ---------- */
+.rs-list {
+  container: rsl / inline-size;
+  max-width: 1080px;
+  margin-inline: auto;
+  display: grid;
+  gap: 28px;
+}
+.rs-list__head {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+}
+.rs-list__head h1 {
+  font-size: clamp(2.4rem, 8cqi, 4.4rem);
+}
+.rs-list__head p:not(.tag) {
+  max-width: 40em;
+  color: var(--ink-2);
+  font-size: 1.12rem;
+}
+.rs-cards {
+  display: grid;
+  gap: 18px;
+}
+@container rsl (min-width: 720px) {
+  .rs-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.rs-card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 14px;
+  padding: clamp(22px, 4cqi, 30px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--bg-raise);
+  transition: border-color 0.2s;
+}
+.rs-card:hover,
+.rs-card:focus-within {
+  border-color: var(--ink);
+}
+.rs-card h2 {
+  font-size: clamp(1.6rem, 4.6cqi, 2.1rem);
+  line-height: 1.04;
+}
+.rs-card h2 a::after {
+  /* toute la carte est cliquable */
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.rs-card h2 a:focus-visible {
+  outline: none;
+}
+.rs-card:has(a:focus-visible) {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+.rs-card p:not(.tag) {
+  color: var(--ink-2);
+}
+.rs-card__date {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.rs-empty {
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--bg-raise);
+}

@@ -13,8 +13,10 @@ import { checkAdmin } from '@/lib/auth-check';
  * - Tout le reste de /admin : getUser + aal2 + is_admin(), sinon redirection vers /admin/login.
  * Ce n'est qu'une première barrière : chaque page et action admin appelle aussi requireAdmin().
  * Le site public n'est pas concerné (voir matcher) : il reste statique, sans cookies, et / → /fr est intact.
+ * Seule exception : /ressources/[slug]?preview=1 (voir previewRessource).
  */
 export async function proxy(request: NextRequest) {
+  if (request.nextUrl.pathname.startsWith('/ressources/')) return previewRessource(request);
   const { url, publishableKey } = publicEnv();
   const nonce = btoa(crypto.randomUUID());
   const csp = adminCsp(nonce, new URL(url).origin);
@@ -57,6 +59,46 @@ export async function proxy(request: NextRequest) {
   return finalize(response, csp);
 }
 
+/**
+ * Aperçu d'une ressource : /ressources/[slug]?preview=1 (brouillon compris).
+ * Admin connecté (aal2 + is_admin) → la page /ressources/apercu/[slug] est servie à cette même adresse,
+ * sans cache et non indexée. Sinon → /admin/login. La page revérifie avec requireAdmin().
+ * Le proxy n'est appelé que si le paramètre « preview » est présent (matcher) : les visiteurs
+ * de /ressources/[slug] gardent la page statique.
+ */
+async function previewRessource(request: NextRequest) {
+  const { url, publishableKey } = publicEnv();
+  const slug = request.nextUrl.pathname.slice('/ressources/'.length);
+  const cookies: { name: string; value: string; options: object }[] = [];
+  const supabase = createServerClient(url, publishableKey, {
+    cookies: {
+      getAll: () => request.cookies.getAll(),
+      setAll: (list) => {
+        for (const { name, value } of list) request.cookies.set(name, value);
+        cookies.push(...list);
+      },
+    },
+  });
+  const check = await checkAdmin(supabase);
+
+  let response: NextResponse;
+  if (!check.ok || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) {
+    const login = request.nextUrl.clone();
+    login.pathname = '/admin/login';
+    login.search = '';
+    response = NextResponse.redirect(login);
+  } else {
+    const target = request.nextUrl.clone();
+    target.pathname = `/ressources/apercu/${slug}`;
+    target.search = '';
+    response = NextResponse.rewrite(target, { request: { headers: request.headers } });
+  }
+  for (const { name, value, options } of cookies) response.cookies.set(name, value, options);
+  response.headers.set('Cache-Control', 'private, no-store');
+  response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  return response;
+}
+
 /** Les pages admin ne sont jamais mises en cache, et portent leur CSP. */
 function finalize(response: NextResponse, csp: string) {
   response.headers.set('Cache-Control', 'private, no-store');
@@ -89,5 +131,10 @@ function adminCsp(nonce: string, supabaseOrigin: string) {
 export const config = {
   // Seulement /admin et ses sous-pages. Les fichiers statiques (/_next/static, images, polices, favicon)
   // et tout le site public sont exclus : le proxy ne s'exécute jamais pour eux.
-  matcher: ['/admin', '/admin/:path*'],
+  // Plus l'aperçu des ressources, seulement quand ?preview est présent.
+  matcher: [
+    '/admin',
+    '/admin/:path*',
+    { source: '/ressources/:slug', has: [{ type: 'query', key: 'preview' }] },
+  ],
 };

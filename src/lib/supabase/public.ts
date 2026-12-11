@@ -12,21 +12,26 @@ export const PUBLIC_TIMEOUT_MS = 3000;
  * Pas d'AbortSignal ici : Next le traite à part pendant les revalidations. Le délai est géré
  * par lib/content.ts.
  */
-const cachedFetch: typeof fetch = (input, init) =>
-  fetch(input, { ...init, cache: 'force-cache', next: { revalidate: CONTENT_REVALIDATE, tags: [CONTENT_TAG] } });
+const cachedFetch =
+  (tag: string): typeof fetch =>
+  (input, init) =>
+    fetch(input, { ...init, cache: 'force-cache', next: { revalidate: CONTENT_REVALIDATE, tags: [tag] } });
 
-let client: SupabaseClient | null = null;
+const clients = new Map<string, SupabaseClient>();
 
 /**
  * Client du site public : clé publique, aucun cookie, aucune session.
  * Les règles RLS ne laissent lire que le contenu visible.
+ * `tag` : tag du cache (contenu de l'accueil par défaut, ou ressources).
  */
-export function publicClient(): SupabaseClient {
-  if (client) return client;
+export function publicClient(tag: string = CONTENT_TAG): SupabaseClient {
+  const existing = clients.get(tag);
+  if (existing) return existing;
   const { url, publishableKey } = publicEnv();
-  client = createClient(url, publishableKey, {
+  const client = createClient(url, publishableKey, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-    global: { fetch: cachedFetch },
+    global: { fetch: cachedFetch(tag) },
   });
+  clients.set(tag, client);
   return client;
 }
