@@ -2,10 +2,11 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Eye, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Eye, Pencil, Plus, QrCode, Trash2 } from 'lucide-react';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { EmptyState } from '@/components/admin/EmptyState';
 import { ConfirmDialog } from '@/components/admin/ConfirmDialog';
+import { QrCodeDialog } from '@/components/admin/QrCodeDialog';
 import { useToast } from '@/components/admin/Toasts';
 import { formatDate } from '@/lib/ressources/model';
 import { deleteRessource } from './actions';
@@ -25,6 +26,7 @@ export function RessourcesList({ initial, missingTable }: { initial: RessourceIt
   const [items, setItems] = useState(initial);
   const [toDelete, setToDelete] = useState<RessourceItem | null>(null);
   const [busy, setBusy] = useState(false);
+  const [qr, setQr] = useState<RessourceItem | null>(null);
 
   const remove = async () => {
     const target = toDelete;
@@ -116,6 +118,14 @@ export function RessourcesList({ initial, missingTable }: { initial: RessourceIt
                       <button
                         type="button"
                         className="adm-icon-btn"
+                        onClick={() => setQr(r)}
+                        aria-label={`QR code de « ${r.title} »`}
+                      >
+                        <QrCode aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        className="adm-icon-btn"
                         onClick={() => setToDelete(r)}
                         disabled={busy}
                         aria-label={`Supprimer « ${r.title} »`}
@@ -130,6 +140,14 @@ export function RessourcesList({ initial, missingTable }: { initial: RessourceIt
           </table>
         </div>
       )}
+
+      <QrCodeDialog
+        open={qr !== null}
+        onClose={() => setQr(null)}
+        path={`/ressources/${qr?.slug ?? ''}`}
+        name={qr?.slug ?? 'ressource'}
+        published={qr?.published ?? false}
+      />
 
       <ConfirmDialog
         open={toDelete !== null}

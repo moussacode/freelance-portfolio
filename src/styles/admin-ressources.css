@@ -345,3 +345,46 @@
   color: var(--ink);
   font: inherit;
 }
+
+/* ---------- QR code ---------- */
+.adm-qr {
+  display: grid;
+  gap: 16px;
+}
+.adm-qr__img {
+  display: block;
+  width: min(100%, 300px);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+.adm-qr__warn {
+  display: flex;
+  gap: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.adm-qr__check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.adm-qr__check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--brand);
+}
+.adm-qr__link {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+.adm-qr__link code {
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+  color: var(--ink-2);
+}

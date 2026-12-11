@@ -3,7 +3,7 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ExternalLink, FilePlus2, FileText, ImagePlus, Images, Monitor, Smartphone, Trash2, X } from 'lucide-react';
+import { ExternalLink, FilePlus2, FileText, ImagePlus, Images, Monitor, QrCode, Smartphone, Trash2, X } from 'lucide-react';
 import { countChanges } from '@/lib/diff';
 import { browserClient } from '@/lib/supabase/browser';
 import { slugify } from '@/lib/slug';
@@ -19,6 +19,7 @@ import { SaveBar } from '@/components/admin/SaveBar';
 import { SortableList } from '@/components/admin/SortableList';
 import { Dialog } from '@/components/admin/Dialog';
 import { ConfirmDialog } from '@/components/admin/ConfirmDialog';
+import { QrCodeDialog } from '@/components/admin/QrCodeDialog';
 import { useToast } from '@/components/admin/Toasts';
 import { saveRessource } from './actions';
 import { formFromRow } from './shared';
@@ -68,7 +69,7 @@ export function RessourceEditor({
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [mobile, setMobile] = useState(false);
-  const [dialog, setDialog] = useState<'image' | 'logos' | null>(null);
+  const [dialog, setDialog] = useState<'image' | 'logos' | 'qr' | null>(null);
   const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
   const [published, setPublished] = useState(publishedAt);
   const textarea = useRef<HTMLTextAreaElement>(null);
@@ -301,6 +302,10 @@ export function RessourceEditor({
           <span className="adm-help">Enregistrez une première fois pour prévisualiser.</span>
         ) : (
           <>
+            <button type="button" className="btn" onClick={() => setDialog('qr')}>
+              <QrCode aria-hidden="true" />
+              QR code
+            </button>
             <a className="btn" href={`/ressources/${saved.slug}?preview=1`} target="_blank" rel="noopener">
               Prévisualiser <ExternalLink aria-hidden="true" />
               <span className="sr"> (version enregistrée, nouvel onglet)</span>
@@ -606,6 +611,14 @@ export function RessourceEditor({
         onClose={() => setDialog(null)}
         onAdd={() => openPicker('file')}
         onInsert={(rows) => insert(`:::logos\n${rows.map((r) => `${r.name} | ${r.label}`).join('\n')}\n:::`)}
+      />
+
+      <QrCodeDialog
+        open={dialog === 'qr'}
+        onClose={() => setDialog(null)}
+        path={`/ressources/${saved.slug}`}
+        name={saved.slug}
+        published={saved.published}
       />
 
       <ConfirmDialog
